@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [gst-billing, smart-todo, exam-prep]
+        app: [gst-billing, smart-todo, exam-prep, doc-scanner, voice-notes]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -28,40 +28,62 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Apps that use Firebase need google-services.json, either committed in the
+      # app folder or stored in the GOOGLE_SERVICES_JSON repository secret.
+      - name: Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if grep -q googleServicesFile app.json && [ ! -f google-services.json ]; then
+            if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+              echo "$GOOGLE_SERVICES_JSON" > google-services.json
+            else
+              echo "::warning::${{ matrix.app }} skipped: add google-services.json (or the GOOGLE_SERVICES_JSON secret) to build it."
+              echo "SKIP=true" >> "$GITHUB_ENV"
+            fi
+          fi
+
       - uses: actions/setup-node@v4
+        if: env.SKIP != 'true'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: ${{ matrix.app }}/package-lock.json
 
       - uses: actions/setup-java@v4
+        if: env.SKIP != 'true'
         with:
           distribution: temurin
           java-version: 17
 
       - name: Install dependencies
+        if: env.SKIP != 'true'
         run: npm ci
 
       - name: Type check and tests
+        if: env.SKIP != 'true'
         run: |
           npx tsc --noEmit
           if [ -d test ]; then npm test; fi
 
       - name: Generate native Android project
+        if: env.SKIP != 'true'
         run: npx expo prebuild --platform android --no-install
         env:
           CI: 1
 
       - name: Set versionCode from build number
+        if: env.SKIP != 'true'
         run: sed -i "s/versionCode [0-9]\+/versionCode ${{ github.run_number }}/" android/app/build.gradle
 
       - name: Decode upload key
-        if: env.HAS_KEYSTORE == 'true'
+        if: env.SKIP != 'true' && env.HAS_KEYSTORE == 'true'
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
       - name: Build APK and AAB
+        if: env.SKIP != 'true'
         working-directory: ${{ matrix.app }}/android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -73,6 +95,7 @@ jobs:
           ./gradlew $TASKS --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
 
       - name: Collect outputs
+        if: env.SKIP != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/${{ matrix.app }}.apk"
@@ -82,12 +105,13 @@ jobs:
           ls -la "$RUNNER_TEMP/out"
 
       - uses: actions/upload-artifact@v4
+        if: env.SKIP != 'true'
         with:
           name: ${{ matrix.app }}
           path: ${{ runner.temp }}/out/*
 
       - name: Publish to the app's "latest" release
-        if: github.ref == 'refs/heads/main'
+        if: env.SKIP != 'true' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

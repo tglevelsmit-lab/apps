@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Voice Notes AI - Transcribe",
+    "slug": "voice-notes",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.smitchavan.voicenotes"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0891b2",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.smitchavan.voicenotes",
+      "versionCode": 1,
+      "googleServicesFile": "./google-services.json"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Voice Notes AI uses the microphone to record your notes."
+        }
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/app-check",
+      "./plugins/withReleaseSigning"
+    ]
+  }
+}

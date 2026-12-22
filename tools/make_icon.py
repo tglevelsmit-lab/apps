@@ -31,11 +31,24 @@ def card(size, scale, paper, ink, transparent_bg, bgcol):
     # folded corner
     d.polygon([(x0 + cw - fold, y0), (x0 + cw, y0), (x0 + cw, y0 + fold)], fill=bgcol + (255,) if not transparent_bg else (0, 0, 0, 0))
     d.polygon([(x0 + cw - fold, y0), (x0 + cw - fold, y0 + fold), (x0 + cw, y0 + fold)], fill=tuple(int(c * 0.85) for c in paper[:3]) + (255,))
-    # glyph
+    # glyph ("MIC" draws a microphone shape instead of text)
+    if glyph == 'MIC':
+        cx, cy = x0 + cw / 2, y0 + ch * 0.36
+        mw, mh = cw * 0.20, ch * 0.30
+        d.rounded_rectangle([cx - mw / 2, cy - mh / 2 - ch * 0.03, cx + mw / 2, cy + mh / 2 - ch * 0.03], radius=mw / 2, fill=ink)
+        aw = cw * 0.34
+        lw_ = max(2, int(cw * 0.045))
+        d.arc([cx - aw / 2, cy - mh / 2, cx + aw / 2, cy + mh / 2 + ch * 0.02], start=0, end=180, fill=ink, width=lw_)
+        d.line([cx, cy + mh / 2 + ch * 0.02, cx, cy + mh / 2 + ch * 0.08], fill=ink, width=lw_)
+        d.line([cx - cw * 0.09, cy + mh / 2 + ch * 0.08, cx + cw * 0.09, cy + mh / 2 + ch * 0.08], fill=ink, width=lw_)
+        glyph_drawn = True
+    else:
+        glyph_drawn = False
     f = ImageFont.truetype(FONT, int(ch * 0.42))
-    bb = d.textbbox((0, 0), glyph, font=f)
-    tw, th = bb[2] - bb[0], bb[3] - bb[1]
-    d.text((x0 + (cw - tw) / 2 - bb[0], y0 + ch * 0.36 - th / 2 - bb[1]), glyph, font=f, fill=ink)
+    if not glyph_drawn:
+        bb = d.textbbox((0, 0), glyph, font=f)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        d.text((x0 + (cw - tw) / 2 - bb[0], y0 + ch * 0.36 - th / 2 - bb[1]), glyph, font=f, fill=ink)
     # text lines
     lw = cw * 0.62
     for i, k in enumerate((0.70, 0.80)):
