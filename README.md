@@ -5,6 +5,8 @@ Android apps built with Expo (React Native). Each folder is one app.
 | App | Folder | Package |
 |---|---|---|
 | GST Billing - Invoice Maker | `gst-billing` | `com.smitchavan.gstbilling` |
+| Smart To-Do & Reminders | `smart-todo` | `com.smitchavan.smarttodo` |
+| Exam Prep (MPSC, SSC, RRB, Banking, GATE) | `exam-prep` | `com.smitchavan.examprep` |
 
 ## Getting the APK / AAB
 

@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [gst-billing]
+        app: [gst-billing, smart-todo, exam-prep]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
